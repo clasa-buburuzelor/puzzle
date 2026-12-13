@@ -1,0 +1,17 @@
+# Original images (only the compressed .webp versions are committed)
+*.png
+*.PNG
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.heic
+*.HEIC
+*.avif
+
+# Windows download markers (WSL)
+*:Zone.Identifier

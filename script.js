@@ -54,12 +54,10 @@ function renderHome() {
         card.setAttribute("aria-label", `${puzzle.name}, ${total} piese` +
             (solved.has(puzzle.id) ? ", rezolvat" : ""));
 
-        const dots = Array.from({ length: total }, () => '<span class="piece-dot"></span>').join("");
-
         card.innerHTML = `
             <div class="card-image"><img src="${puzzle.image}" alt="" draggable="false"></div>
             <div class="card-name">${puzzle.name}</div>
-            <div class="card-pieces">${dots}<span class="piece-label">${total} piese</span></div>
+            <div class="card-pieces">${total} piese</div>
             <div class="card-check" aria-hidden="true">✔</div>`;
 
         card.addEventListener("click", () => startGame(index));

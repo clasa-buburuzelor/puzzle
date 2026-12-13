@@ -181,26 +181,9 @@ button:focus-visible {
 }
 
 .card-pieces {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 4px;
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--muted);
-}
-
-.card-pieces .piece-dot {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 4px;
-    background: var(--accent);
-    opacity: 0.75;
-}
-
-.card-pieces .piece-label {
-    width: 100%;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--accent);
 }
 
 .card-check {

@@ -5,11 +5,33 @@
    Each puzzle: display name, image and cut layout (columns x rows).
    Classic cut with rounded tabs and blanks; pieces are never rotated.
    ===================================================================== */
+const COLLECTIONS = [
+    { id: "primele", name: "Primele puzzle-uri", icon: "🐞" },
+    { id: "iarna",   name: "Iarnă",              icon: "❄️" },
+];
+
 const PUZZLES = [
-    { id: "buburuza", name: "Buburuza", image: "img/buburuza.webp", cols: 3, rows: 2 },
-    { id: "pisica",   name: "Pisica",   image: "img/pisica.webp",   cols: 3, rows: 3 },
-    { id: "frunze",   name: "Frunze",   image: "img/frunze.webp",   cols: 3, rows: 4 },
-    { id: "buburuze", name: "Buburuze", image: "img/buburuze.webp", cols: 4, rows: 4 },
+    { set: "primele", id: "buburuza", name: "Buburuza", image: "img/buburuza.webp", cols: 3, rows: 2 },
+    { set: "primele", id: "pisica",   name: "Pisica",   image: "img/pisica.webp",   cols: 3, rows: 3 },
+    { set: "primele", id: "frunze",   name: "Frunze",   image: "img/frunze.webp",   cols: 3, rows: 4 },
+    { set: "primele", id: "buburuze", name: "Buburuze", image: "img/buburuze.webp", cols: 4, rows: 4 },
+
+    // Winter: mostly small puzzles for the preparatory class (6 to 20 pieces).
+    { set: "iarna", id: "buburuza-brad",        name: "Bradul",                  image: "img/buburuza-brad.webp",        cols: 3, rows: 2 },
+    { set: "iarna", id: "buburuza-semineu",     name: "La șemineu",              image: "img/buburuza-semineu.webp",     cols: 3, rows: 2 },
+    { set: "iarna", id: "mos-craciun",          name: "Moș Crăciun",             image: "img/mos-craciun.webp",          cols: 3, rows: 2 },
+    { set: "iarna", id: "buburuza-om-zapada",   name: "Omulețul de zăpadă",      image: "img/buburuza-om-zapada.webp",   cols: 3, rows: 3 },
+    { set: "iarna", id: "buburuza-cadouri",     name: "Cadouri",                 image: "img/buburuza-cadouri.webp",     cols: 3, rows: 3 },
+    { set: "iarna", id: "om-de-zapada",         name: "Om de zăpadă",            image: "img/om-de-zapada.webp",         cols: 3, rows: 3 },
+    { set: "iarna", id: "buburuza-mos",         name: "Cadou de la Moș Crăciun", image: "img/buburuza-mos.webp",         cols: 4, rows: 3 },
+    { set: "iarna", id: "buburuza-impodobeste", name: "Împodobim bradul",        image: "img/buburuza-impodobeste.webp", cols: 4, rows: 3 },
+    { set: "iarna", id: "buburuza-pinguini",    name: "Prieteni pinguini",       image: "img/buburuza-pinguini.webp",    cols: 4, rows: 3 },
+    { set: "iarna", id: "buburuze-om-zapada",   name: "Buburuze",                image: "img/buburuze-om-zapada.webp",   cols: 4, rows: 3 },
+    { set: "iarna", id: "mos-si-ren",           name: "Moș Crăciun și renul",    image: "img/mos-si-ren.webp",           cols: 4, rows: 3 },
+    { set: "iarna", id: "pinguini-urare",       name: "Crăciun Fericit!",        image: "img/pinguini-urare.webp",       cols: 5, rows: 3 },
+    { set: "iarna", id: "brad-ursulet",         name: "Ursulețul",               image: "img/brad-ursulet.webp",         cols: 4, rows: 4 },
+    { set: "iarna", id: "pinguini-brad",        name: "Pinguini la brad",        image: "img/pinguini-brad.webp",        cols: 5, rows: 4 },
+    { set: "iarna", id: "buburuze-urare",       name: "Buburuze vesele",         image: "img/buburuze-urare.webp",       cols: 5, rows: 4 },
 ];
 
 // How close (as a fraction of a piece) a piece must be dropped to snap.
@@ -28,7 +50,6 @@ const $ = id => document.getElementById(id);
 const homeScreen = $("home-screen");
 const gameScreen = $("game-screen");
 const puzzleList = $("puzzle-list");
-const progressStars = $("progress-stars");
 const table = $("table");
 const canvas = $("puzzle-canvas");
 const ctx = canvas.getContext("2d");
@@ -46,29 +67,45 @@ const confettiBox = $("confetti");
 function renderHome() {
     puzzleList.innerHTML = "";
 
-    PUZZLES.forEach((puzzle, index) => {
-        const total = puzzle.cols * puzzle.rows;
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "puzzle-card" + (solved.has(puzzle.id) ? " solved" : "");
-        card.setAttribute("aria-label", `${puzzle.name}, ${total} piese` +
-            (solved.has(puzzle.id) ? ", rezolvat" : ""));
+    COLLECTIONS.forEach(collection => {
+        const items = PUZZLES
+            .map((puzzle, index) => ({ puzzle, index }))
+            .filter(item => item.puzzle.set === collection.id);
+        const done = items.filter(item => solved.has(item.puzzle.id)).length;
 
-        card.innerHTML = `
-            <div class="card-image"><img src="${puzzle.image}" alt="" draggable="false"></div>
-            <div class="card-name">${puzzle.name}</div>
-            <div class="card-pieces">${total} piese</div>
-            <div class="card-check" aria-hidden="true">✔</div>`;
+        const section = document.createElement("section");
+        section.className = "collection";
+        section.innerHTML = `
+            <h2 class="collection-title"><span aria-hidden="true">${collection.icon}</span> ${collection.name}</h2>
+            <div class="progress-stars" aria-label="Ai rezolvat ${done} din ${items.length} puzzle-uri">
+                ${items.map(({ puzzle }) =>
+                    `<span class="${solved.has(puzzle.id) ? "lit" : ""}">⭐</span>`).join("")}
+            </div>`;
 
-        card.addEventListener("click", () => startGame(index));
-        puzzleList.appendChild(card);
+        const grid = document.createElement("div");
+        grid.className = "collection-grid";
+        items.forEach(({ puzzle, index }) => grid.appendChild(puzzleCard(puzzle, index)));
+        section.appendChild(grid);
+        puzzleList.appendChild(section);
     });
+}
 
-    progressStars.innerHTML = PUZZLES
-        .map(p => `<span class="${solved.has(p.id) ? "lit" : ""}">⭐</span>`)
-        .join("");
-    progressStars.setAttribute("aria-label",
-        `Ai rezolvat ${solved.size} din ${PUZZLES.length} puzzle-uri`);
+function puzzleCard(puzzle, index) {
+    const total = puzzle.cols * puzzle.rows;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "puzzle-card" + (solved.has(puzzle.id) ? " solved" : "");
+    card.setAttribute("aria-label", `${puzzle.name}, ${total} piese` +
+        (solved.has(puzzle.id) ? ", rezolvat" : ""));
+
+    card.innerHTML = `
+        <div class="card-image"><img src="${puzzle.image}" alt="" draggable="false" loading="lazy"></div>
+        <div class="card-name">${puzzle.name}</div>
+        <div class="card-pieces">${total} piese</div>
+        <div class="card-check" aria-hidden="true">✔</div>`;
+
+    card.addEventListener("click", () => startGame(index));
+    return card;
 }
 
 function showHome() {
@@ -473,10 +510,12 @@ function finishGame() {
     }, 1300);
 }
 
+// Next unsolved puzzle from the same collection (the next harder one first).
 function nextUnsolved(fromIndex) {
+    const set = PUZZLES[fromIndex].set;
     for (let k = 1; k <= PUZZLES.length; k++) {
         const i = (fromIndex + k) % PUZZLES.length;
-        if (!solved.has(PUZZLES[i].id)) return i;
+        if (PUZZLES[i].set === set && !solved.has(PUZZLES[i].id)) return i;
     }
     return -1;
 }

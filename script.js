@@ -41,45 +41,6 @@ const successNext = $("success-next");
 const confettiBox = $("confetti");
 
 /* =====================================================================
-   SOUNDS (synthesized in the browser, no external files)
-   ===================================================================== */
-let audio = null;
-
-function ensureAudio() {
-    if (!audio) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        audio = new AudioCtx();
-    }
-    if (audio.state === "suspended") audio.resume();
-    return audio;
-}
-
-function tone(freq, start, duration, type = "sine", volume = 0.2) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(start);
-    osc.stop(start + duration + 0.05);
-}
-
-// Success jingle played when the puzzle is finished.
-function playSuccess() {
-    if (!ensureAudio()) return;
-    const t = audio.currentTime + 0.05;
-    const melody = [523.25, 659.25, 783.99, 1046.5];      // C E G C
-    melody.forEach((f, i) => tone(f, t + i * 0.12, 0.35, "triangle", 0.28));
-    [523.25, 659.25, 783.99].forEach(f => tone(f, t + 0.55, 1.1, "triangle", 0.18));
-    tone(1046.5, t + 0.55, 1.1, "sine", 0.15);
-    [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, t + 0.7 + i * 0.08, 0.25, "sine", 0.06));
-}
-
-/* =====================================================================
    HOME SCREEN
    ===================================================================== */
 function renderHome() {
@@ -268,8 +229,6 @@ let animating = false;
 
 function startGame(index) {
     const puzzle = PUZZLES[index];
-    ensureAudio();
-
     homeScreen.hidden = true;
     gameScreen.hidden = false;
     successOverlay.hidden = true;
@@ -505,7 +464,6 @@ function finishGame() {
     hovered = null;
     canvas.classList.remove("can-grab", "grabbing");
     startAnimation();
-    playSuccess();
     launchConfetti();
 
     const finished = game;

@@ -76,8 +76,9 @@ button:focus-visible {
 }
 
 .mascot {
-    font-size: 64px;
-    line-height: 1;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
     animation: wiggle 2.4s ease-in-out infinite;
     filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.15));
 }

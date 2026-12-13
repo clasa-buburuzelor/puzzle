@@ -39,9 +39,44 @@ const PUZZLES = [
 // Deliberately generous, for small hands that are just learning the mouse.
 const SNAP_TOLERANCE = 0.32;
 
-// Progress is kept ONLY in memory: every time the game is opened (page load)
-// all check marks are cleared, so the next class starts from scratch.
-const solved = new Set();
+// Progress lasts for one browser session: it survives a refresh, going back
+// and forth or opening the game in another tab, but is cleared the first time
+// the game is opened after the browser was closed, so the next class starts
+// from scratch. A session cookie (no expiry date) marks a running session.
+const SOLVED_KEY = "puzzle:solved";
+const SESSION_COOKIE = "puzzle_session=1";
+
+function startBrowserSession() {
+    try {
+        const hasCookie = () => document.cookie.split("; ").includes(SESSION_COOKIE);
+        if (hasCookie()) return;
+        document.cookie = `${SESSION_COOKIE}; path=/; SameSite=Lax`;
+        if (hasCookie()) localStorage.removeItem(SOLVED_KEY);
+        // cookies blocked: keep the progress rather than lose it on every refresh
+    } catch {
+        // storage blocked: progress stays in memory only
+    }
+}
+
+function loadSolved() {
+    try {
+        const ids = JSON.parse(localStorage.getItem(SOLVED_KEY) || "[]");
+        return new Set(Array.isArray(ids) ? ids : []);
+    } catch {
+        return new Set();
+    }
+}
+
+function saveSolved() {
+    try {
+        localStorage.setItem(SOLVED_KEY, JSON.stringify([...solved]));
+    } catch {
+        // storage full or blocked: ignore
+    }
+}
+
+startBrowserSession();
+const solved = loadSolved();
 
 // Home screen scroll position, restored when coming back from a puzzle.
 let homeScroll = 0;
@@ -117,7 +152,16 @@ function showHome() {
     successOverlay.hidden = true;
     gameScreen.hidden = true;
     homeScreen.hidden = false;
-    renderHome();
+    // Another tab solved a puzzle (or reset): show the same stars here too.
+window.addEventListener("storage", event => {
+    if (event.key !== SOLVED_KEY && event.key !== null) return;
+    const fresh = loadSolved();
+    solved.clear();
+    fresh.forEach(id => solved.add(id));
+    if (!homeScreen.hidden) renderHome();
+});
+
+renderHome();
     window.scrollTo(0, homeScroll);
 }
 
@@ -502,6 +546,7 @@ function finishGame() {
     game.complete = true;
     game.revealStart = performance.now();
     solved.add(game.puzzle.id);
+    saveSolved();
     hovered = null;
     canvas.classList.remove("can-grab", "grabbing");
     startAnimation();
@@ -717,7 +762,17 @@ previewOverlay.addEventListener("click", () => { previewOverlay.hidden = true; }
 
 $("reset-button").addEventListener("click", () => {
     solved.clear();
-    renderHome();
+    saveSolved();
+    // Another tab solved a puzzle (or reset): show the same stars here too.
+window.addEventListener("storage", event => {
+    if (event.key !== SOLVED_KEY && event.key !== null) return;
+    const fresh = loadSolved();
+    solved.clear();
+    fresh.forEach(id => solved.add(id));
+    if (!homeScreen.hidden) renderHome();
+});
+
+renderHome();
 });
 
 $("fullscreen-button").addEventListener("click", () => {
@@ -755,5 +810,14 @@ new ResizeObserver(() => {
     computeLayout(false);
     render();
 }).observe(table);
+
+// Another tab solved a puzzle (or reset): show the same stars here too.
+window.addEventListener("storage", event => {
+    if (event.key !== SOLVED_KEY && event.key !== null) return;
+    const fresh = loadSolved();
+    solved.clear();
+    fresh.forEach(id => solved.add(id));
+    if (!homeScreen.hidden) renderHome();
+});
 
 renderHome();

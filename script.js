@@ -11,10 +11,11 @@ const COLLECTIONS = [
 ];
 
 const PUZZLES = [
-    { set: "primele", id: "buburuza", name: "Buburuza", image: "img/buburuza.webp", cols: 3, rows: 2 },
-    { set: "primele", id: "pisica",   name: "Pisica",   image: "img/pisica.webp",   cols: 3, rows: 3 },
-    { set: "primele", id: "frunze",   name: "Frunze",   image: "img/frunze.webp",   cols: 3, rows: 4 },
-    { set: "primele", id: "buburuze", name: "Buburuze", image: "img/buburuze.webp", cols: 4, rows: 4 },
+    { set: "primele", id: "bubu",     name: "Bubu",     image: "img/bubu-absolvent.webp", cols: 3, rows: 2 },
+    { set: "primele", id: "buburuza", name: "Buburuza", image: "img/buburuza.webp",       cols: 3, rows: 2 },
+    { set: "primele", id: "pisica",   name: "Pisica",   image: "img/pisica.webp",         cols: 3, rows: 3 },
+    { set: "primele", id: "frunze",   name: "Frunze",   image: "img/frunze.webp",         cols: 3, rows: 4 },
+    { set: "primele", id: "buburuze", name: "Buburuze", image: "img/buburuze.webp",       cols: 4, rows: 4 },
 
     // Winter: mostly small puzzles for the preparatory class (6 to 20 pieces).
     { set: "iarna", id: "buburuza-brad",        name: "Bradul",                  image: "img/buburuza-brad.webp",        cols: 3, rows: 2 },

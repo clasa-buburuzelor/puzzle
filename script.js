@@ -42,6 +42,9 @@ const SNAP_TOLERANCE = 0.32;
 // all check marks are cleared, so the next class starts from scratch.
 const solved = new Set();
 
+// Home screen scroll position, restored when coming back from a puzzle.
+let homeScroll = 0;
+
 /* =====================================================================
    DOM ELEMENTS
    ===================================================================== */
@@ -114,6 +117,7 @@ function showHome() {
     gameScreen.hidden = true;
     homeScreen.hidden = false;
     renderHome();
+    window.scrollTo(0, homeScroll);
 }
 
 /* =====================================================================
@@ -264,6 +268,7 @@ let animating = false;
 
 function startGame(index) {
     const puzzle = PUZZLES[index];
+    if (!homeScreen.hidden) homeScroll = window.scrollY;
     homeScreen.hidden = true;
     gameScreen.hidden = false;
     successOverlay.hidden = true;

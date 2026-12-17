@@ -11,7 +11,8 @@ const COLLECTIONS = [
 ];
 
 const PUZZLES = [
-    { set: "primele", id: "bubu",     name: "Bubu",     image: "img/bubu-absolvent.webp", cols: 3, rows: 2 },
+    { set: "primele", id: "bubu",         name: "Bubu",         image: "img/bubu-absolvent.webp", cols: 3, rows: 2 },
+    { set: "primele", id: "bubu-craciun", name: "Bubu în brad", image: "img/bubu-craciun.webp",   cols: 3, rows: 3 },
 
     // Winter: mostly small puzzles for the preparatory class (6 to 20 pieces).
     { set: "iarna", id: "buburuza-brad",        name: "Bradul",                  image: "img/buburuza-brad.webp",        cols: 3, rows: 2 },
